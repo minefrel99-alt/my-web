@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angkatan 56</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        :root {
+            --bg-radial-1: #161b22;
+            --bg-radial-2: #0b0d12;
+            --text-color: #c9d1d9;
+            --card-bg: rgba(18, 22, 31, 0.9);
+            --card-border: #30363d;
+            --item-bg: #0b0d12;
+            --item-border: #21262d;
+            --modal-bg: #12161f;
+            --neon-color: #bf00ff;
+            --neon-glow: rgba(191, 0, 255, 0.4);
+            /* WhatsApp Theme Variables */
+            --wa-bg: #111B21;
+            --wa-card: #202C33;
+            --wa-green: #00A884;
+            --wa-text: #E9EDEF;
+            --wa-subtext: #8696A0;
+            --wa-border: #222d34;
+        }
+
+        body.light-mode {
+            --bg-radial-1: #f0f2f5;
+            --bg-radial-2: #e1e4e8;
+            --text-color: #24292e;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: #d1d5da;
+            --item-bg: #f6f8fa;
+            --item-border: #e1e4e8;
+            --modal-bg: #ffffff;
+            --neon-color: #8900ff;
+            --neon-glow: rgba(137, 0, 255, 0.3);
+            /* WhatsApp Light Theme Variables */
+            --wa-bg: #efeae2;
+            --wa-card: #ffffff;
+            --wa-green: #00a884;
+            --wa-text: #111b21;
+            --wa-subtext: #667781;
+            --wa-border: #e9edef;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at center, var(--bg-radial-1) 0%, var(--bg-radial-2) 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Toast Notification Container */
+        #toastContainer {
+            position: fixed; top: 20px; right: 20px; z-index: 99999;
+            display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+        }
+        .toast-msg {
+            background: rgba(18, 22, 31, 0.95); border: 1px solid var(--neon-color);
+            color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 12px; font-weight: bold;
+            box-shadow: 0 5px 20px var(--neon-glow); backdrop-filter: blur(8px);
+            animation: toastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            pointer-events: auto; letter-spacing: 0.5px;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-20px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        #loginPortal {
+            width: 100%; max-width: 400px;
+            display: flex; flex-direction: column; align-items: center;
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .top-badge {
+            display: flex; justify-content: space-between; width: 100%;
+            font-size: 11px; color: #8b949e; margin-bottom: 20px; font-weight: 600; letter-spacing: 1.5px;
+        }
+        .badge-btn {
+            background: rgba(191, 0, 255, 0.1); padding: 5px 12px;
+            border-radius: 14px; border: 1px solid rgba(191, 0, 255, 0.3); color: var(--neon-color);
+        }
+        .brand-title {
+            font-size: 36px; font-weight: 900; letter-spacing: 5px; color: var(--text-color);
+            text-shadow: 0 0 20px var(--neon-glow); margin-bottom: 6px;
+        }
+        .brand-sub { font-size: 11px; letter-spacing: 4px; color: #8b949e; margin-bottom: 20px; text-transform: uppercase; }
+
+        .tags { display: flex; gap: 10px; margin-bottom: 25px; }
+        .tag-item {
+            font-size: 10px; background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border); padding: 6px 14px; border-radius: 20px; color: #8b949e;
+        }
+
+        .login-card {
+            width: 100%; background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 24px; padding: 30px 24px; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+        .user-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+        .avatar-preview {
+            width: 45px; height: 45px; background: var(--item-bg); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 16px; color: var(--neon-color); border: 1px solid var(--card-border);
+            overflow: hidden;
+        }
+        .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .user-info h3 { font-size: 15px; letter-spacing: 2px; color: var(--text-color); }
+        .user-info p { font-size: 11px; color: #8b949e; margin-top: 2px; }
+
+        .input-group { margin-bottom: 18px; position: relative; }
+        .input-group label { display: block; font-size: 10px; letter-spacing: 2px; color: #8b949e; margin-bottom: 8px; text-transform: uppercase; font-weight: 600; }
+        .input-group input, .input-group textarea {
+            width: 100%; background: var(--item-bg); border: 1px solid var(--card-border); padding: 14px 16px;
+            border-radius: 12px; color: var(--text-color); font-size: 13px; outline: none; transition: all 0.3s ease;
+            -webkit-user-select: text; user-select: text;
+        }
+        .input-group input:focus, .input-group textarea:focus { border-color: var(--neon-color); box-shadow: 0 0 12px var(--neon-glow); }
+        
+        .password-toggle-icon {
+            position: absolute; right: 15px; top: 34px; cursor: pointer; color: #8b949e; font-size: 16px;
+        }
+
+        .auth-btn {
+            width: 100%; background: linear-gradient(135deg, var(--neon-color), #7900b3); border: none; padding: 15px; border-radius: 12px;
+            color: #ffffff; font-weight: bold; letter-spacing: 2px; font-size: 12px; cursor: pointer; margin-top: 12px; transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--neon-glow);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .auth-btn:active { transform: scale(0.97); box-shadow: 0 0 20px var(--neon-color); }
+
+        #mainPortal {
+            display: none; width: 100%; max-width: 420px;
+            flex-direction: column; align-items: center;
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .container {
+            width: 100%; background-color: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 20px; padding: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); margin-bottom: 15px;
+            max-height: 88vh; display: flex; flex-direction: column; backdrop-filter: blur(10px);
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid var(--item-border);
+            flex-shrink: 0;
+        }
+        .header h1 { font-size: 16px; color: var(--neon-color); letter-spacing: 2px; font-weight: 800; text-shadow: 0 0 10px var(--neon-glow); }
+        
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+        .theme-toggle-btn {
+            background: var(--item-bg); border: 1px solid var(--card-border); color: var(--text-color);
+            padding: 5px 10px; border-radius: 12px; font-size: 11px; cursor: pointer; font-weight: bold;
+            transition: 0.2s; -webkit-tap-highlight-color: transparent;
+        }
+        .theme-toggle-btn:active { box-shadow: 0 0 10px var(--neon-color); }
+
+        .role-badge { background-color: #238636; color: white; padding: 5px 12px; border-radius: 20px; font-size: 10px; font-weight: bold; letter-spacing: 1px; }
+
+        .stats-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--item-bg); border: 1px solid var(--item-border); padding: 10px 14px;
+            border-radius: 12px; margin-bottom: 15px; font-size: 11px; color: #8b949e;
+            flex-shrink: 0;
+        }
+        .stats-bar span b { color: var(--neon-color); }
+
+        .menu-scroll-area { overflow-y: auto; flex-grow: 1; padding-right: 4px; margin-bottom: 15px; }
+        .menu-scroll-area::-webkit-scrollbar { width: 6px; }
+        .menu-scroll-area::-webkit-scrollbar-track { background: var(--item-bg); border-radius: 10px; }
+        .menu-scroll-area::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 10px; }
+        .menu-scroll-area::-webkit-scrollbar-thumb:hover { background: var(--neon-color); }
+
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .menu-item {
+            background-color: var(--item-bg); border: 1px solid var(--item-border); border-radius: 14px;
+            padding: 18px 12px; display: flex; flex-direction: column; align-items: center; cursor: pointer; 
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            -webkit-tap-highlight-color: transparent; 
+        }
+        .menu-item:hover { border-color: var(--neon-color); background: var(--card-bg); transform: translateY(-3px); box-shadow: 0 0 12px var(--neon-glow); }
+        .menu-item:active { transform: scale(0.95) translateY(0); border-color: var(--neon-color); box-shadow: 0 0 20px var(--neon-glow); }
+
+        .icon { font-size: 26px; margin-bottom: 8px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        .menu-item h3 { font-size: 12px; margin-bottom: 4px; color: var(--text-color); letter-spacing: 1.5px; text-align: center; font-weight: 700; }
+        .menu-item p { font-size: 10px; color: #8b949e; text-align: center; }
+
+        .btn-logout {
+            background: rgba(218, 54, 51, 0.1); border: 1px solid rgba(218, 54, 51, 0.3); color: #f85149; padding: 12px;
+            border-radius: 10px; font-size: 11px; cursor: pointer; width: 100%; font-weight: bold; letter-spacing: 1px;
+            flex-shrink: 0; transition: all 0.2s ease; -webkit-tap-highlight-color: transparent;
+        }
+        .btn-logout:active { background: #da3633; color: #fff; box-shadow: 0 0 20px rgba(218, 54, 51, 0.8); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 999; padding: 15px;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; display: flex; }
+        
+        .modal-card {
+            background-color: var(--modal-bg); border: 1px solid var(--card-border); border-radius: 20px;
+            padding: 20px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; text-align: center;
+            box-shadow: 0 0 35px var(--neon-glow);
+            transform: translateY(30px) scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-overlay.active .modal-card { transform: translateY(0) scale(1); }
+
+        .modal-card h2 { color: var(--neon-color); font-size: 18px; margin-bottom: 6px; letter-spacing: 1px; font-weight: 800; text-shadow: 0 0 8px var(--neon-glow); }
+        .modal-card p { font-size: 12px; color: #8b949e; margin-bottom: 15px; }
+
+        .content-list { text-align: left; margin-bottom: 15px; max-height: 340px; overflow-y: auto; border-top: 1px solid var(--item-border); padding-top: 12px; }
+        .content-item { background: var(--item-bg); border: 1px solid var(--item-border); padding: 12px; border-radius: 12px; margin-bottom: 12px; font-size: 11px; }
+        .content-item img { width: 100%; border-radius: 8px; margin-top: 6px; max-height: 160px; object-fit: cover; cursor: pointer; }
+
+        .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .item-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+        .btn-like { background: transparent; border: none; color: #8b949e; font-size: 11px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+        .btn-like.liked { color: #f85149; }
+        .btn-delete { background: rgba(218, 54, 51, 0.15); border: 1px solid rgba(218, 54, 51, 0.3); color: #f85149; padding: 4px 10px; border-radius: 6px; font-size: 9px; cursor: pointer; font-weight: bold; }
+
+        .comments-section { margin-top: 10px; border-top: 1px dashed var(--item-border); padding-top: 8px; }
+        .comment-list { max-height: 110px; overflow-y: auto; margin-bottom: 8px; font-size: 10px; color: var(--text-color); display: flex; flex-direction: column; gap: 6px; }
+        
+        .comment-item { background: var(--card-bg); padding: 6px 8px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--item-border); }
+        .comment-user-area { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+        .comment-avatar-small { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: var(--item-bg); border: 1px solid var(--card-border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; color: var(--neon-color); overflow: hidden; }
+        .comment-avatar-small img { width: 100%; height: 100%; object-fit: cover; }
+        .comment-bubble-text { word-break: break-word; }
+
+        .comment-input-row { display: flex; gap: 6px; }
+        .comment-input-row input {
+            flex: 1; background: var(--item-bg); border: 1px solid var(--card-border); padding: 6px 10px;
+            border-radius: 6px; color: var(--text-color); font-size: 11px; outline: none; -webkit-user-select: text; user-select: text;
+        }
+        .comment-input-row input:focus { border-color: var(--neon-color); }
+        .comment-btn {
+            background: var(--neon-color); border: none; color: #fff; padding: 6px 12px;
+            border-radius: 6px; font-size: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 0 8px var(--neon-glow);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .upload-box {
+            display: none; background: var(--item-bg); border: 1px dashed var(--neon-color);
+            padding: 12px; border-radius: 12px; margin-bottom: 15px; text-align: left;
+        }
+        .upload-box label { font-size: 11px; color: var(--neon-color); font-weight: bold; display: block; margin-bottom: 8px; }
+        .upload-box input, .upload-box textarea {
+            width: 100%; background: var(--modal-bg); border: 1px solid var(--card-border);
+            color: var(--text-color); padding: 10px; border-radius: 8px; font-size: 11px; margin-bottom: 10px; outline: none; -webkit-user-select: text; user-select: text;
+        }
+        .upload-box input:focus, .upload-box textarea:focus { border-color: var(--neon-color); }
+        .btn-add {
+            background: var(--neon-color); border: none; color: #fff; padding: 10px;
+            border-radius: 8px; font-size: 11px; font-weight: bold; width: 100%; cursor: pointer;
+            box-shadow: 0 4px 12px var(--neon-glow); -webkit-tap-highlight-color: transparent;
+        }
+
+        .close-btn {
+            background: var(--item-bg); border: 1px solid var(--card-border); color: var(--text-color);
+            padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 12px; width: 100%; font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .profile-container { text-align: center; padding: 10px; }
+        .profile-avatar-large {
+            width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 12px auto;
+            border: 2px solid var(--neon-color); overflow: hidden; background: var(--item-bg);
+            display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--neon-color);
+            box-shadow: 0 0 15px var(--neon-glow);
+        }
+        .profile-avatar-large img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
+        .profile-stat-box { background: var(--item-bg); border: 1px solid var(--item-border); padding: 12px; border-radius: 10px; text-align: center; }
+        .profile-stat-box h4 { font-size: 16px; color: var(--neon-color); margin-bottom: 3px; }
+        .profile-stat-box p { font-size: 10px; color: #8b949e; text-transform: uppercase; }
+
+        .btn-delete-avatar {
+            background: rgba(218, 54, 51, 0.15); border: 1px solid rgba(218, 54, 51, 0.3); color: #f85149;
+            padding: 8px 12px; border-radius: 8px; font-size: 11px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px;
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, #1f1137, #110b1e);
+            border: 1px solid #4a156b; border-radius: 14px; padding: 16px;
+            text-align: center; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        .weather-loc { font-size: 13px; font-weight: bold; color: #d183ff; letter-spacing: 1px; margin-bottom: 6px; }
+        .weather-temp { font-size: 32px; font-weight: 900; color: #fff; margin: 8px 0; text-shadow: 0 0 10px var(--neon-glow); }
+        .weather-desc { font-size: 12px; color: #caa2e0; text-transform: capitalize; margin-bottom: 12px; }
+        .weather-details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 10px; text-align: left; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 10px; }
+        .weather-details div { color: #d1d5db; }
+
+        .calendar-container { width: 100%; max-width: 340px; margin: 0 auto; text-align: center; }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .calendar-header button { background: var(--item-bg); border: 1px solid var(--card-border); color: var(--text-color); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px; }
+        .calendar-header h3 { font-size: 14px; color: var(--neon-color); letter-spacing: 1px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .calendar-day-name { font-size: 10px; color: #8b949e; font-weight: bold; padding-bottom: 6px; }
+        .calendar-cell {
+            background: var(--item-bg); border: 1px solid var(--item-border); border-radius: 8px;
+            min-height: 38px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            font-size: 11px; color: var(--text-color); cursor: pointer;
+        }
+        .calendar-cell.empty { background: transparent; border: none; cursor: default; }
+        .calendar-cell.today { border-color: var(--neon-color); color: var(--neon-color); font-weight: bold; background: rgba(191, 0, 255, 0.15); box-shadow: 0 0 8px var(--neon-glow); }
+
+        .ttt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 220px; margin: 12px auto; }
+        .ttt-cell {
+            width: 68px; height: 68px; background: var(--item-bg); border: 2px solid var(--item-border);
+            border-radius: 10px; font-size: 26px; font-weight: bold; color: var(--neon-color);
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+        }
+        .ttt-cell.taken { cursor: not-allowed; }
+
+        .math-container { width: 100%; max-width: 320px; margin: 0 auto; text-align: center; }
+        .math-timer-bar { width: 100%; background: var(--item-border); height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+        .math-timer-progress { width: 100%; background: var(--neon-color); height: 100%; transition: width 1s linear; box-shadow: 0 0 8px var(--neon-color); }
+        .math-question-box { background: var(--item-bg); border: 1px solid var(--item-border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+        .math-question { font-size: 16px; font-weight: bold; color: var(--neon-color); margin-bottom: 12px; text-shadow: 0 0 6px var(--neon-glow); }
+        .math-input { width: 100%; background: var(--modal-bg); border: 1px solid var(--card-border); padding: 12px; border-radius: 8px; color: var(--text-color); font-size: 15px; text-align: center; outline: none; margin-bottom: 10px; -webkit-user-select: text; user-select: text; }
+
+        .score-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; text-align: left; border-radius: 8px; overflow: hidden; }
+        .score-table th, .score-table td { border: 1px solid var(--item-border); padding: 8px 10px; }
+        .score-table th { background: var(--card-bg); color: var(--neon-color); font-weight: 700; }
+
+        .calc-container { width: 100%; max-width: 280px; margin: 0 auto; text-align: center; }
+        .calc-screen {
+            width: 100%; background: var(--item-bg); border: 1px solid var(--card-border); border-radius: 10px;
+            padding: 14px; font-size: 22px; color: var(--neon-color); text-align: right; margin-bottom: 12px;
+            word-break: break-all; min-height: 52px; font-weight: bold; text-shadow: 0 0 8px var(--neon-glow);
+        }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .calc-btn { background: var(--item-bg); border: 1px solid var(--card-border); color: var(--text-color); padding: 14px 0; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .calc-btn.op { color: var(--neon-color); }
+        .calc-btn.eq { background: var(--neon-color); color: #fff; box-shadow: 0 0 8px var(--neon-glow); }
+        .calc-btn.clr { background: rgba(218, 54, 51, 0.2); color: #f85149; border-color: rgba(218, 54, 51, 0.4); }
+
+        .chatbot-container { display: flex; flex-direction: column; height: 280px; text-align: left; }
+        .chat-messages { flex: 1; background: var(--item-bg); border: 1px solid var(--item-border); border-radius: 10px; padding: 10px; overflow-y: auto; margin-bottom: 10px; font-size: 11px; }
+        .chat-msg { margin-bottom: 8px; padding: 8px 10px; border-radius: 8px; max-width: 85%; line-height: 1.4; }
+        .chat-msg.bot { background: var(--card-bg); color: var(--neon-color); align-self: flex-start; border: 1px solid var(--card-border); }
+        .chat-msg.user { background: var(--neon-color); color: #fff; align-self: flex-end; margin-left: auto; box-shadow: 0 0 8px var(--neon-glow); }
+        .chat-input-row { display: flex; gap: 8px; }
+        .chat-input-row input { flex: 1; background: var(--item-bg); border: 1px solid var(--card-border); padding: 10px; border-radius: 8px; color: var(--text-color); font-size: 11px; outline: none; -webkit-user-select: text; user-select: text; }
+
+        /* WhatsApp-style Chat Room UI */
+        .wa-chat-container {
+            display: flex; flex-direction: column; height: 380px; text-align: left;
+            background: var(--wa-bg); border-radius: 12px; overflow: hidden;
+            border: 1px solid var(--wa-border);
+        }
+        .wa-header {
+            background: var(--wa-card); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--wa-border);
+        }
+        .wa-header-left { display: flex; align-items: center; gap: 10px; }
+        .wa-header-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--wa-green); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 14px; overflow: hidden; }
+        .wa-header-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .wa-header-title { font-size: 13px; font-weight: bold; color: var(--wa-text); }
+        .wa-header-sub { font-size: 10px; color: var(--wa-subtext); }
+
+        .wa-list-area { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .wa-chat-item {
+            display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--wa-card);
+            border-radius: 8px; cursor: pointer; border: 1px solid var(--wa-border); transition: 0.2s;
+        }
+        .wa-chat-item:hover { opacity: 0.9; }
+        .wa-item-avatar { width: 45px; height: 45px; border-radius: 50%; background: var(--item-bg); display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--wa-green); overflow: hidden; flex-shrink: 0; border: 1px solid var(--wa-border); }
+        .wa-item-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .wa-item-info { flex: 1; min-width: 0; }
+        .wa-item-name { font-size: 13px; font-weight: bold; color: var(--wa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wa-item-msg { font-size: 11px; color: var(--wa-subtext); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .wa-item-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+        .wa-item-time { font-size: 10px; color: var(--wa-green); }
+        .wa-badge { background: var(--wa-green); color: #111B21; font-size: 9px; font-weight: bold; padding: 2px 6px; border-radius: 10px; }
+
+        .wa-messages-box { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .wa-bubble { max-width: 80%; padding: 8px 10px; border-radius: 8px; font-size: 11px; word-break: break-word; position: relative; }
+        .wa-bubble.incoming { background: var(--wa-card); color: var(--wa-text); align-self: flex-start; border: 1px solid var(--wa-border); }
+        .wa-bubble.outgoing { background: #005c4b; color: #e9edef; align-self: flex-end; }
+        .light-mode .wa-bubble.outgoing { background: #d9fdd3; color: #111b21; }
+        .wa-bubble-footer { display: flex; justify-content: flex-end; align-items: center; gap: 4px; font-size: 9px; color: var(--wa-subtext); margin-top: 3px; }
+
+        .wa-footer-input { display: flex; gap: 6px; padding: 8px; background: var(--wa-card); border-top: 1px solid var(--wa-border); align-items: center; }
+        .wa-footer-input input {
+            flex: 1; background: var(--wa-bg); border: 1px solid var(--wa-border); padding: 8px 12px;
+            border-radius: 8px; color: var(--wa-text); font-size: 11px; outline: none; -webkit-user-select: text; user-select: text;
+        }
+        .wa-send-btn { background: var(--wa-green); border: none; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 11px; cursor: pointer; }
+
+        #zoomModal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95); display: none; justify-content: center; align-items: center; z-index: 9999; padding: 15px;
+        }
+        #zoomModal img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
+        .zoom-close {
+            position: absolute; top: 20px; right: 20px; background: #da3633; color: #fff;
+            border: none; padding: 10px 16px; border-radius: 10px; font-weight: bold; font-size: 12px; cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toastContainer"></div>
+
+    <div id="loginPortal">
+        <div class="top-badge">
+            <span class="badge-btn">v3.0 ENHANCED</span>
+            <span style="color:var(--neon-color);">● ONLINE</span>
+        </div>
+        <h1 class="brand-title">Welcome</h1>
+        <p class="brand-sub">PORTAL ANGKATAN</p>
+        <div class="tags">
+            <span class="tag-item">🛡️ SECURE</span>
+            <span class="tag-item">🔒 ENCRYPTED</span>
+            <span class="tag-item">⚡ 24/7</span>
+        </div>
+        <div class="login-card">
+            <div class="user-header">
+                <div class="avatar-preview" id="loginAvatarPreview">N</div>
+                <div class="user-info">
+                    <h3>SIGN IN</h3>
+                    <p>Enter your credentials</p>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>USERNAME</label>
+                <input type="text" id="usernameInput" placeholder="Masukkan username..." oninput="updateLoginAvatar(this.value)">
+            </div>
+            <div class="input-group">
+                <label>PASSWORD</label>
+                <input type="password" id="passwordInput" placeholder="Masukkan password..." onkeydown="if(event.key==='Enter') loginSystem()">
+                <span class="password-toggle-icon" id="togglePasswordBtn" onclick="togglePasswordVisibility()">👁️</span>
+            </div>
+            <button class="auth-btn" type="button" onclick="loginSystem()">AUTHENTICATE ➔</button>
+        </div>
+    </div>
+
+    <div id="mainPortal">
+        <div class="container">
+            <div class="header">
+                <h1 id="portalTitle">PORTAL ANGKATAN</h1>
+                <div class="header-actions">
+                    <button class="theme-toggle-btn" type="button" onclick="toggleTheme()" id="themeToggleBtn">☀️ Light</button>
+                    <span class="role-badge" id="roleBadge">MEMBER</span>
+                </div>
+            </div>
+            <div class="stats-bar">
+                <span>🟣 Status: <b>Aktif</b></span>
+                <span>👥 Pengguna Online: <b id="onlineCount">1</b></span>
+            </div>
+            
+            <div class="menu-scroll-area">
+                <div class="menu-grid">
+                    <div class="menu-item" onclick="openMenu('profile')">
+                        <div class="icon">👤</div><h3>PROFIL</h3><p>Info, Bio & Chat Privat</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('chatroom')">
+                        <div class="icon">💬</div><h3>CHAT</h3><p>Ruang Obrolan & Chat Rahasia</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('foto')">
+                        <div class="icon">📷</div><h3>FOTO</h3><p>Momen Kenangan</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('kece')">
+                        <div class="icon">😎</div><h3>FOTO KECE/AIB</h3><p>Momen Lucu</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('album')">
+                        <div class="icon">📁</div><h3>ALBUM</h3><p>Kumpulan Acara</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('absen')">
+                        <div class="icon">📝</div><h3>ABSEN</h3><p>Daftar Hadir</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('cuaca')">
+                        <div class="icon">⛅</div><h3>CUACA</h3><p>Kab. Cilacap</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('calendar')">
+                        <div class="icon">📅</div><h3>CALENDAR</h3><p>Jadwal & Tanggal</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('games')">
+                        <div class="icon">🎮</div><h3>GAMES</h3><p>Dino Run & Mini Games</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('score')">
+                        <div class="icon">🏆</div><h3>SCORE</h3><p>Papan Skor Game</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('calc')">
+                        <div class="icon">🧮</div><h3>KALKULATOR</h3><p>Hitung Cepat</p>
+                    </div>
+                    <div class="menu-item" onclick="openMenu('bot')">
+                        <div class="icon">🤖</div><h3>CHAT BOT</h3><p>Asisten Pintar</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-logout" type="button" onclick="logout()" style="margin-top: 10px;">LOGOUT / KELUAR</button>
+        </div>
+        <p style="font-size: 10px; color: #8b949e; text-align: center;">&copy; 2026 Portal Angkatan</p>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-card">
+            <h2 id="modalTitle">Judul Menu</h2>
+            <p id="modalBody">Isi konten...</p>
+
+            <div class="content-list" id="contentList"></div>
+
+            <div class="upload-box" id="uploadControlBox">
+                <label id="uploadFormLabel">⚡ UNGGAH KONTEN</label>
+                <div id="uploadFormInputs"></div>
+            </div>
+
+            <button class="close-btn" type="button" onclick="closeModal()">TUTUP</button>
+        </div>
+    </div>
+
+    <div id="zoomModal" onclick="closeZoom()">
+        <button class="zoom-close" type="button" onclick="closeZoom()">✕ TUTUP</button>
+        <div id="zoomContainer" style="display:flex; justify-content:center; align-items:center; width:100%; height:100%;"></div>
+    </div>
+
+    <script>
+        var isAdmin = false;
+        var currentUsername = "Member";
+        var userProfiles = JSON.parse(localStorage.getItem('db_profiles')) || {};
+
+        var registeredAccounts = JSON.parse(localStorage.getItem('db_accounts')) || {
+            "nox": "123"
+        };
+
+        var dbFoto = JSON.parse(localStorage.getItem('db_foto')) || [];
+        var dbKece = JSON.parse(localStorage.getItem('db_kece')) || [];
+        var dbAlbum = JSON.parse(localStorage.getItem('db_album')) || [];
+        var dbAbsen = JSON.parse(localStorage.getItem('db_absen')) || [];
+        var portalChats = JSON.parse(localStorage.getItem('portal_chats')) || [];
+        
+        var dbScoreMath = JSON.parse(localStorage.getItem('db_score_math')) || [
+            { name: "NoxWing4", score: 50, date: "26 Jul 2026" }
+        ];
+        var dbScoreTtt = JSON.parse(localStorage.getItem('db_score_ttt')) || [
+            { name: "NoxWing4", wins: 3, losses: 1, draws: 0, date: "26 Jul 2026" }
+        ];
+        var dbScoreDino = JSON.parse(localStorage.getItem('db_score_dino')) || [
+            { name: "NoxWing4", score: 850, date: "26 Jul 2026" }
+        ];
+
+        function toggleTheme() {
+            var body = document.body;
+            var btn = document.getElementById('themeToggleBtn');
+            body.classList.toggle('light-mode');
+            if (body.classList.contains('light-mode')) {
+                btn.innerText = "🌙 Dark";
+                localStorage.setItem('cyber_theme', 'light');
+            } else {
+                btn.innerText = "☀️ Light";
+                localStorage.setItem('cyber_theme', 'dark');
+            }
+        }
+
+        if (localStorage.getItem('cyber_theme') === 'light') {
+            document.body.classList.add('light-mode');
+            document.getElementById('themeToggleBtn').innerText = "🌙 Dark";
+        }
+
+        function showToast(message) {
+            var container = document.getElementById('toastContainer');
+            var toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.innerText = message;
+            container.appendChild(toast);
+
+            setTimeout(function() {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = '0.3s ease';
+                setTimeout(function() { toast.remove(); }, 300);
+            }, 3000);
+        }
+
+        function togglePasswordVisibility() {
+            var passInput = document.getElementById('passwordInput');
+            var toggleBtn = document.getElementById('togglePasswordBtn');
+            if (passInput.type === "password") {
+                passInput.type = "text";
+                toggleBtn.innerText = "🙈";
+            } else {
+                passInput.type = "password";
+                toggleBtn.innerText = "👁️";
+            }
+        }
+
+        function updateLoginAvatar(val) {
+            var preview = document.getElementById('loginAvatarPreview');
+            var cleanVal = val.trim();
+            if (userProfiles[cleanVal] && userProfiles[cleanVal].avatar) {
+                preview.innerHTML = '<img src="' + userProfiles[cleanVal].avatar + '">';
+            } else {
+                preview.innerText = cleanVal ? cleanVal.charAt(0).toUpperCase() : 'N';
+            }
+        }
+
+        function initOnlineCounter() {
+            var randomCount = Math.floor(Math.random() * 5) + 3;
+            document.getElementById('onlineCount').innerText = randomCount;
+        }
+
+        function generateRandom8Digit() {
+            return Math.floor(10000000 + Math.random() * 90000000).toString();
+        }
+
+        function loginSystem() {
+            var user = document.getElementById('usernameInput').value.trim();
+            var pass = document.getElementById('passwordInput').value.trim();
+
+            if (user === "" || pass === "") {
+                showToast("⚠️ Username dan Password Wajib Diisi!");
+                return;
+            }
+
+            if (registeredAccounts[user]) {
+                if (registeredAccounts[user] !== pass) {
+                    showToast("❌ Password salah untuk akun tersebut!");
+                    return;
+                }
+            } else {
+                registeredAccounts[user] = pass;
+                localStorage.setItem('db_accounts', JSON.stringify(registeredAccounts));
+                showToast("✨ Akun baru terdaftar dan berhasil masuk!");
+            }
+
+            currentUsername = user;
+            if (!userProfiles[currentUsername]) {
+                userProfiles[currentUsername] = { avatar: "", customName: currentUsername, bio: "", userNumber: generateRandom8Digit() };
+            } else if (!userProfiles[currentUsername].userNumber) {
+                userProfiles[currentUsername].userNumber = generateRandom8Digit();
+            }
+            localStorage.setItem('db_profiles', JSON.stringify(userProfiles));
+
+            if (pass === "hay admin selamat datang") {
+                isAdmin = true;
+                document.getElementById('roleBadge').innerText = "ROOT ADMIN";
+                document.getElementById('roleBadge').style.backgroundColor = "#da3633";
+            } else {
+                isAdmin = false;
+                document.getElementById('roleBadge').innerText = "MEMBER";
+                document.getElementById('roleBadge').style.backgroundColor = "var(--neon-color)";
+            }
+
+            document.getElementById('loginPortal').style.display = 'none';
+            document.getElementById('mainPortal').style.display = 'flex';
+            initOnlineCounter();
+            showToast("🚀 Berhasil Masuk, Selamat Datang " + currentUsername + "!");
+        }
+
+        function logout() {
+            isAdmin = false;
+            document.getElementById('usernameInput').value = "";
+            document.getElementById('passwordInput').value = "";
+            document.getElementById('loginAvatarPreview').innerText = "N";
+            document.getElementById('mainPortal').style.display = 'none';
+            document.getElementById('loginPortal').style.display = 'flex';
+            showToast("🔒 Berhasil Keluar Sesi.");
+        }
+
+        function renderGalleryItems(dbArray, categoryName) {
+            var contentList = document.getElementById('contentList');
+            if (dbArray.length === 0) {
+                contentList.innerHTML = "<p style='font-size:11px; color:#8b949e; text-align:center;'>Belum ada konten di-upload.</p>";
+                return;
+            }
+
+            dbArray.forEach(function(item, index) {
+                var canDelete = isAdmin || (item.uploader === currentUsername);
+                var delBtn = canDelete ? '<button class="btn-delete" onclick="deleteGalleryItem(\'' + categoryName + '\', ' + index + ')">🗑️ HAPUS</button>' : '';
+                
+                if (!item.likes) item.likes = [];
+                var isLiked = item.likes.includes(currentUsername);
+                var likeClass = isLiked ? 'liked' : '';
+                var likeCount = item.likes.length;
+
+                var commentsHtml = '';
+                var comments = item.comments || [];
+                comments.forEach(function(c, cIndex) {
+                    var delCommentBtn = (isAdmin || c.user === currentUsername) ? '<span style="color:#da3633; cursor:pointer; font-weight:bold; margin-left:6px;" onclick="deleteComment(\'' + categoryName + '\', ' + index + ', ' + cIndex + ')">✕</span>' : '';
+                    
+                    var cUserProf = userProfiles[c.user];
+                    var cAvatarHtml = (cUserProf && cUserProf.avatar) ? '<img src="' + cUserProf.avatar + '">' : c.user.charAt(0).toUpperCase();
+
+                    commentsHtml += 
+                        '<div class="comment-item">' +
+                            '<div class="comment-user-area">' +
+                                '<div class="comment-avatar-small">' + cAvatarHtml + '</div>' +
+                                '<div class="comment-bubble-text"><b>' + c.user + ':</b> ' + c.text + '</div>' +
+                            '</div>' +
+                            delCommentBtn +
+                        '</div>';
+                });
+
+                var inputId = 'commentInput_' + categoryName + '_' + index;
+                var uploaderTag = item.uploader ? ' <span style="font-weight:normal; color:#8b949e; font-size:10px;">(by ' + item.uploader + ')</span>' : '';
+                var dateTag = item.date ? '<div style="font-size:10px; color:var(--neon-color); text-align:center; margin: 4px 0 2px 0; font-weight: bold;">📅 ' + item.date + '</div>' : '';
+                var mediaTag = '<img src="' + item.media + '" onclick="openMediaZoom(\'' + item.media + '\')">';
+
+                contentList.innerHTML += 
+                    '<div class="content-item">' +
+                        '<div class="item-header">' +
+                            '<b>⚡ ' + item.title + uploaderTag + '</b>' +
+                            delBtn +
+                        '</div>' +
+                        dateTag +
+                        mediaTag +
+                        '<div class="item-actions">' +
+                            '<button class="btn-like ' + likeClass + '" type="button" onclick="toggleLike(\'' + categoryName + '\', ' + index + ')">❤️ ' + likeCount + ' Suka</button>' +
+                        '</div>' +
+                        '<div class="comments-section">' +
+                            '<div class="comment-list">' + (commentsHtml || '<span style="color:#8b949e; font-size:10px;">Belum ada komentar.</span>') + '</div>' +
+                            '<div class="comment-input-row">' +
+                                '<input type="text" id="' + inputId + '" placeholder="Tulis komentar...">' +
+                                '<button class="comment-btn" type="button" onclick="addComment(\'' + categoryName + '\', ' + index + ')">KIRIM</button>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+            });
+        }
+
+        function toggleLike(category, index) {
+            var targetDb = getDatabaseRef(category);
+            if (!targetDb[index].likes) targetDb[index].likes = [];
+            var userIndex = targetDb[index].likes.indexOf(currentUsername);
+            if (userIndex > -1) {
+                targetDb[index].likes.splice(userIndex, 1);
+            } else {
+                targetDb[index].likes.push(currentUsername);
+            }
+            saveDatabaseRef(category, targetDb);
+            openMenu(category);
+        }
+
+        function openMenu(type) {
+            var uploadBox = document.getElementById('uploadControlBox');
+            var formInputs = document.getElementById('uploadFormInputs');
+            var contentList = document.getElementById('contentList');
+            
+            contentList.innerHTML = "";
+            uploadBox.style.display = "none";
+            stopMathTimer();
+            stopDinoGame();
+
+            if (type === 'profile') {
+                document.getElementById('modalTitle').innerText = "👤 PROFIL PENGGUNA";
+                document.getElementById('modalBody').innerText = "Kelola akun, bio, dan nomor unik acak untuk chatan privat:";
+                
+                var myData = userProfiles[currentUsername] || { avatar: "", customName: currentUsername, bio: "", userNumber: generateRandom8Digit() };
+                if (!myData.userNumber) {
+                    myData.userNumber = generateRandom8Digit();
+                    userProfiles[currentUsername] = myData;
+                    localStorage.setItem('db_profiles', JSON.stringify(userProfiles));
+                }
+
+                var avatarHtml = myData.avatar ? '<img src="' + myData.avatar + '">' : currentUsername.charAt(0).toUpperCase();
+
+                var totalUploads = dbFoto.filter(i=>i.uploader===currentUsername).length + 
+                                   dbKece.filter(i=>i.uploader===currentUsername).length + 
+                                   dbAlbum.filter(i=>i.uploader===currentUsername).length;
+
+                var deleteAvatarBtnHtml = myData.avatar ? '<button class="btn-delete-avatar" type="button" onclick="deleteProfileAvatar()">🗑️ HAPUS FOTO PROFIL</button>' : '';
+
+                contentList.innerHTML = 
+                    '<div class="profile-container">' +
+                        '<div class="profile-avatar-large" id="profileLargeAvatar">' + avatarHtml + '</div>' +
+                        '<div class="input-group" style="text-align:left;">' +
+                            '<label>Ganti Foto Profil</label>' +
+                            '<input type="file" id="profileAvatarFile" accept="image/*" style="border:none; padding:0; background:transparent;">' +
+                        '</div>' +
+                        deleteAvatarBtnHtml +
+                        '<div class="input-group" style="text-align:left; margin-top:10px;">' +
+                            '<label>Nama Tampilan</label>' +
+                            '<input type="text" id="profileDisplayName" value="' + (myData.customName || currentUsername) + '">' +
+                        '</div>' +
+                        '<div class="input-group" style="text-align:left;">' +
+                            '<label>Bio Profil</label>' +
+                            '<textarea id="userBio" placeholder="Tulis bio singkat..." rows="2">' + (myData.bio || '') + '</textarea>' +
+                        '</div>' +
+                        '<div class="input-group" style="text-align:left;">' +
+                            '<label>Nomor Unik Profil (8 Digit Acak)</label>' +
+                            '<div style="display: flex; gap: 8px;">' +
+                                '<input type="text" id="userNumber" value="' + myData.userNumber + '" readonly style="background:var(--item-bg); color:var(--neon-color); font-weight:bold; letter-spacing:2px; text-align:center;" />' +
+                                '<button type="button" onclick="regenerateUserNumber()" style="background:var(--item-bg); border:1px solid var(--card-border); color:var(--text-color); padding: 0 10px; border-radius: 8px; cursor: pointer; font-size:11px;" title="Acak Ulang">🔄</button>' +
+                            '</div>' +
+                            '<p style="font-size: 9px; color: #8b949e; margin-top: 4px;">Bagikan nomor 8 digit ini ke teman untuk chatan rahasia/privat di menu CHAT.</p>' +
+                        '</div>' +
+                        '<button class="btn-add" type="button" onclick="saveProfileChanges()">SIMPAN PERUBAHAN</button>' +
+                        '<div class="profile-stats-grid">' +
+                            '<div class="profile-stat-box"><h4>' + totalUploads + '</h4><p>Total Unggahan</p></div>' +
+                            '<div class="profile-stat-box"><h4>' + (isAdmin ? 'Admin' : 'Member') + '</h4><p>Hak Akses</p></div>' +
+                        '</div>' +
+                    '</div>';
+            } else if (type === 'chatroom') {
+                document.getElementById('modalTitle').innerText = "💬 RUANG OBROLAN & CHAT PRIVAT";
+                document.getElementById('modalBody').innerText = "Tampilan ala folderarsipkan WhatsApp:";
+                
+                contentList.innerHTML = 
+                    '<div class="wa-chat-container">' +
+                        '<div class="wa-header">' +
+                            '<div class="wa-header-left">' +
+                                '<div class="wa-header-avatar" id="waHeaderAvatar">📁</div>' +
+                                '<div>' +
+                                    '<div class="wa-header-title" id="waHeaderTitle">Diarsipkan</div>' +
+                                    '<div class="wa-header-sub" id="waHeaderSub">Sistem Obrolan Angkatan</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<button class="comment-btn" id="waBackBtn" style="display:none; padding:4px 8px; font-size:10px;" onclick="renderWaArchivedList()">← Kembali</button>' +
+                        '</div>' +
+                        '<div class="wa-list-area" id="waContentArea">' +
+                        '</div>' +
+                        '<div class="wa-footer-input" id="waFooterInputArea" style="display:none;">' +
+                            '<input type="text" id="portalChatMessage" placeholder="Ketik pesan..." onkeydown="if(event.key===\'Enter\') kirimPesanChat()">' +
+                            '<button class="wa-send-btn" type="button" onclick="kirimPesanChat()">Kirim</button>' +
+                        '</div>' +
+                    '</div>';
+                renderWaArchivedList();
+            } else if (type === 'foto') {
+                uploadBox.style.display = isAdmin ? "block" : "none";
+                document.getElementById('modalTitle').innerText = "📷 FOTO ANGKATAN";
+                document.getElementById('modalBody').innerText = "Ketuk foto untuk zoom & tulis komentar di bawah:";
+                renderGalleryItems(dbFoto, 'foto');
+
+                formInputs.innerHTML = 
+                    '<input type="text" id="inputFotoTitle" placeholder="Judul Foto...">' +
+                    '<input type="date" id="inputFotoDate" style="color-scheme: dark;">' +
+                    '<input type="file" id="inputFotoFile" accept="image/*" style="border:none; padding:0;">' +
+                    '<button class="btn-add" type="button" onclick="saveGalleryItem(\'foto\')">+ UPLOAD FOTO</button>';
+            } else if (type === 'kece') {
+                uploadBox.style.display = "block";
+                document.getElementById('modalTitle').innerText = "😎 FOTO KECE / AIB";
+                document.getElementById('modalBody').innerText = "Kumpulan foto terkece dan aib paling random:";
+                renderGalleryItems(dbKece, 'kece');
+
+                formInputs.innerHTML = 
+                    '<input type="text" id="inputKeceTitle" placeholder="Judul Foto Kece/Aib...">' +
+                    '<input type="date" id="inputKeceDate" style="color-scheme: dark;">' +
+                    '<input type="file" id="inputKeceFile" accept="image/*" style="border:none; padding:0;">' +
+                    '<button class="btn-add" type="button" onclick="saveGalleryItem(\'kece\')">+ UPLOAD FOTO KECE/AIB</button>';
+            } else if (type === 'album') {
+                uploadBox.style.display = isAdmin ? "block" : "none";
+                document.getElementById('modalTitle').innerText = "📁 ALBUM ANGKATAN";
+                document.getElementById('modalBody').innerText = "Ketuk foto untuk zoom & tulis komentar di bawah:";
+                renderGalleryItems(dbAlbum, 'album');
+
+                formInputs.innerHTML = 
+                    '<input type="text" id="inputAlbumTitle" placeholder="Nama Album / Acara...">' +
+                    '<input type="date" id="inputAlbumDate" style="color-scheme: dark;">' +
+                    '<input type="file" id="inputAlbumFile" accept="image/*" style="border:none; padding:0;">' +
+                    '<button class="btn-add" type="button" onclick="saveGalleryItem(\'album\')">+ UPLOAD ALBUM BARU</button>';
+            } else if (type === 'absen') {
+                uploadBox.style.display = "block";
+                document.getElementById('modalTitle').innerText = "📝 ABSEN DIGITAL";
+                document.getElementById('modalBody').innerText = "Daftar hadir dan catatan siswa:";
+                
+                if (dbAbsen.length === 0) {
+                    contentList.innerHTML = "<p style='font-size:11px; color:#8b949e; text-align:center;'>Belum ada data absen.</p>";
+                } else {
+                    dbAbsen.forEach(function(item, index) {
+                        var delBtn = isAdmin ? '<button class="btn-delete" onclick="deleteAbsen(' + index + ')">🗑️ HAPUS</button>' : '';
+                        contentList.innerHTML += 
+                            '<div class="content-item">' +
+                                '<div class="item-header">' +
+                                    '<b>👤 ' + item.name + '</b>' +
+                                    delBtn +
+                                '</div>' +
+                                '<p style="color:#8b949e; margin-top:4px;">' + item.msg + '</p>' +
+                            '</div>';
+                    });
+                }
+
+                formInputs.innerHTML = 
+                    '<input type="text" id="inputAbsenName" placeholder="Nama Siswa..." value="' + currentUsername + '">' +
+                    '<textarea id="inputAbsenMsg" placeholder="Pesan / Kesan..." rows="2"></textarea>' +
+                    '<button class="btn-add" type="button" onclick="saveAbsen()">+ TAMBAH ABSEN</button>';
+            } else if (type === 'cuaca') {
+                document.getElementById('modalTitle').innerText = "⛅ LAPORAN CUACA";
+                document.getElementById('modalBody').innerText = "Kondisi cuaca terkini wilayah Kabupaten Cilacap:";
+                contentList.innerHTML = 
+                    '<div class="weather-card">' +
+                        '<div class="weather-loc">📍 KABUPATEN CILACAP</div>' +
+                        '<div class="weather-temp" id="weatherTemp">29°C</div>' +
+                        '<div class="weather-desc" id="weatherDesc">Berawan / Cerah Berawan</div>' +
+                        '<div class="weather-details">' +
+                            '<div>💧 Kelembapan: <span id="weatherHum">78%</span></div>' +
+                            '<div>🌬️ Angin: <span id="weatherWind">12 km/j</span></div>' +
+                            '<div>⚡ Status: <span>Aman / Kondusif</span></div>' +
+                            '<div>🔄 Pembaruan: <span>Real-time</span></div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button class="comment-btn" style="width:100%; padding:10px; margin-top:5px;" onclick="fetchCilacapWeather()">🔄 PERBARUI CUACA</button>';
+                fetchCilacapWeather();
+            } else if (type === 'calendar') {
+                document.getElementById('modalTitle').innerText = "📅 KALENDAR";
+                document.getElementById('modalBody').innerText = "Cek tanggal dan hari penting:";
+                contentList.innerHTML = '<div id="calendarWrapper"></div>';
+                initCalendar(new Date().getFullYear(), new Date().getMonth());
+            } else if (type === 'games') {
+                document.getElementById('modalTitle').innerText = "🎮 ARCADE GAMES";
+                document.getElementById('modalBody').innerText = "Pilih Game Menarik:";
+                
+                contentList.innerHTML = 
+                    '<div style="display:flex; gap:6px; margin-bottom:12px;">' +
+                        '<button class="comment-btn" style="flex:1; padding:8px 4px; font-size:10px; background:var(--neon-color); color:#fff;" onclick="startDinoGame()">🦖 Dino Run</button>' +
+                        '<button class="comment-btn" style="flex:1; padding:8px 4px; font-size:10px;" onclick="initTTT()">❌⭕ Tic Tac Toe</button>' +
+                        '<button class="comment-btn" style="flex:1; padding:8px 4px; font-size:10px;" onclick="startMathGame()">🧮 Matematika</button>' +
+                    '</div>' +
+                    '<div id="gameContainer" style="text-align:center;"></div>';
+                startDinoGame();
+            } else if (type === 'score') {
+                document.getElementById('modalTitle').innerText = "🏆 PAPAN SKOR";
+                document.getElementById('modalBody').innerText = "Pilih papan skor game yang ingin dilihat:";
+                
+                contentList.innerHTML = 
+                    '<div style="display:flex; gap:6px; margin-bottom:12px;">' +
+                        '<button class="comment-btn" style="flex:1; padding:8px 4px; font-size:10px; background:var(--neon-color); color:#fff;" onclick="renderScoreBoard(\'dino\')">Score Dino</button>' +
+                        '<button class="comment-btn" style="flex:1; padding:8px 4px; font-size:10px;" onclick="renderScoreBoard(\'math\')">Score Math</button>' +
+                        '<button class="comment-btn" style="flex:1; padding:8px 4px; font-size:10px;" onclick="renderScoreBoard(\'ttt\')">Score TTT</button>' +
+                    '</div>' +
+                    '<div id="scoreContainer"></div>';
+                renderScoreBoard('dino');
+            } else if (type === 'calc') {
+                document.getElementById('modalTitle').innerText = "🧮 KALKULATOR";
+                document.getElementById('modalBody').innerText = "Hitung angka dengan mudah dan cepat:";
+                contentList.innerHTML = 
+                    '<div class="calc-container">' +
+                        '<div class="calc-screen" id="calcScreen">0</div>' +
+                        '<div class="calc-grid">' +
+                            '<button class="calc-btn clr" onclick="calcClear()">C</button>' +
+                            '<button class="calc-btn op" onclick="calcAppend(\'(\')">(</button>' +
+                            '<button class="calc-btn op" onclick="calcAppend(\')\')">)</button>' +
+                            '<button class="calc-btn op" onclick="calcAppend(\'/\')">/</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'7\')">7</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'8\')">8</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'9\')">9</button>' +
+                            '<button class="calc-btn op" onclick="calcAppend(\'*\')">×</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'4\')">4</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'5\')">5</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'6\')">6</button>' +
+                            '<button class="calc-btn op" onclick="calcAppend(\'-\')">-</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'1\')">1</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'2\')">2</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'3\')">3</button>' +
+                            '<button class="calc-btn op" onclick="calcAppend(\'+\')">+</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'0\')" style="grid-column: span 2;">0</button>' +
+                            '<button class="calc-btn" onclick="calcAppend(\'.\')">.</button>' +
+                            '<button class="calc-btn eq" onclick="calcCalculate()">=</button>' +
+                        '</div>' +
+                    '</div>';
+            } else if (type === 'bot') {
+                document.getElementById('modalTitle').innerText = "🤖 CHAT BOT";
+                document.getElementById('modalBody').innerText = "Ngobrol santai atau tanya sesuatu dengan asisten pintar:";
+                contentList.innerHTML = 
+                    '<div class="chatbot-container">' +
+                        '<div class="chat-messages" id="chatMessages">' +
+                            '<div class="chat-msg bot">Halo ' + currentUsername + '! Saya Chat Bot asisten portal ini. Ada yang bisa saya bantu?</div>' +
+                        '</div>' +
+                        '<div class="chat-input-row">' +
+                            '<input type="text" id="chatInput" placeholder="Ketik pesan..." onkeydown="if(event.key===\'Enter\') sendChatMessage()">' +
+                            '<button class="comment-btn" type="button" onclick="sendChatMessage()">KIRIM</button>' +
+                        '</div>' +
+                    '</div>';
+            }
+
+            var overlay = document.getElementById('modalOverlay');
+            overlay.style.display = 'flex';
+            setTimeout(function() { overlay.classList.add('active'); }, 10);
+        }
+
+        function regenerateUserNumber() {
+            var newNum = generateRandom8Digit();
+            document.getElementById('userNumber').value = newNum;
+            if (userProfiles[currentUsername]) {
+                userProfiles[currentUsername].userNumber = newNum;
+                localStorage.setItem('db_profiles', JSON.stringify(userProfiles));
+            }
+            showToast("✨ Nomor unik profil baru dibuat!");
+        }
+
+        function saveProfileChanges() {
+            var nameInput = document.getElementById('profileDisplayName').value.trim();
+            var bioInput = document.getElementById('userBio').value.trim();
+            var fileInput = document.getElementById('profileAvatarFile');
+
+            if (!userProfiles[currentUsername]) {
+                userProfiles[currentUsername] = {};
+            }
+
+            if (nameInput) userProfiles[currentUsername].customName = nameInput;
+            userProfiles[currentUsername].bio = bioInput;
+            if (!userProfiles[currentUsername].userNumber) {
+                userProfiles[currentUsername].userNumber = generateRandom8Digit();
+            }
+
+            if (fileInput.files.length > 0) {
+                processAndSaveImage(fileInput.files[0], function(res) {
+                    userProfiles[currentUsername].avatar = res;
+                    localStorage.setItem('db_profiles', JSON.stringify(userProfiles));
+                    showToast("✅ Profil dan Avatar Berhasil Diperbarui!");
+                    closeModal();
+                });
+            } else {
+                localStorage.setItem('db_profiles', JSON.stringify(userProfiles));
+                showToast("✅ Data Profil Berhasil Disimpan!");
+                closeModal();
+            }
+        }
+
+        function deleteProfileAvatar() {
+            if (confirm("⚠️ Yakin ingin menghapus foto profilmu?")) {
+                if (userProfiles[currentUsername]) {
+                    userProfiles[currentUsername].avatar = "";
+                    localStorage.setItem('db_profiles', JSON.stringify(userProfiles));
+                }
+                showToast("🗑️ Foto profil berhasil dihapus.");
+                openMenu('profile');
+            }
+        }
+
+        var activeChatTarget = null;
+
+        function renderWaArchivedList() {
+            activeChatTarget = null;
+            document.getElementById('waHeaderTitle').innerText = "Diarsipkan";
+            document.getElementById('waHeaderSub').innerText = "Sistem Obrolan Angkatan";
+            document.getElementById('waHeaderAvatar').innerText = "📁";
+            document.getElementById('waBackBtn').style.display = "none";
+            document.getElementById('waFooterInputArea').style.display = "none";
+
+            var area = document.getElementById('waContentArea');
+            area.innerHTML = '';
+
+            var partners = {};
+            partners['GLOBAL'] = { name: "🌐 GRUP PUBLIK ANGKATAN", lastMsg: "Ketuk untuk bergabung obrolan publik", time: "", unread: 0, avatar: "" };
+
+            portalChats.forEach(function(c) {
+                var key = c.sender === currentUsername ? (c.targetNum ? c.targetNum : 'GLOBAL') : c.sender;
+                if (c.sender === currentUsername && !c.targetNum) key = 'GLOBAL';
+
+                if (!partners[key]) {
+                    var uProf = userProfiles[key] || {};
+                    partners[key] = {
+                        name: uProf.customName || key,
+                        lastMsg: c.message,
+                        time: c.time,
+                        unread: 1,
+                        avatar: uProf.avatar || ''
+                    };
+                } else {
+                    partners[key].lastMsg = c.message;
+                    partners[key].time = c.time;
+                    partners[key].unread++;
+                }
+            });
+
+            for (var key in partners) {
+                var p = partners[key];
+                var avatarContent = p.avatar ? '<img src="' + p.avatar + '">' : (key === 'GLOBAL' ? '🌐' : p.name.charAt(0).toUpperCase());
+                
+                area.innerHTML += 
+                    '<div class="wa-chat-item" onclick="openWaChatRoom(\'' + key + '\')">' +
+                        '<div class="wa-item-avatar">' + avatarContent + '</div>' +
+                        '<div class="wa-item-info">' +
+                            '<div class="wa-item-name">' + p.name + '</div>' +
+                            '<div class="wa-item-msg">' + escapeHtml(p.lastMsg) + '</div>' +
+                        '</div>' +
+                        '<div class="wa-item-meta">' +
+                            '<span class="wa-item-time">' + p.time + '</span>' +
+                            (p.unread > 0 && key !== 'GLOBAL' ? '<span class="wa-badge">' + p.unread + '</span>' : '') +
+                        '</div>' +
+                    '</div>';
+            }
+        }
+
+        function openWaChatRoom(targetKey) {
+            activeChatTarget = targetKey;
+            var title = targetKey === 'GLOBAL' ? '🌐 GRUP PUBLIK ANGKATAN' : (userProfiles[targetKey] ? userProfiles[targetKey].customName || targetKey : targetKey);
+            
+            document.getElementById('waHeaderTitle').innerText = title;
+            document.getElementById('waHeaderSub').innerText = targetKey === 'GLOBAL' ? 'Semua anggota dapat melihat' : 'Chat Privat Rahasia';
+            var pProf = userProfiles[targetKey] || {};
+            document.getElementById('waHeaderAvatar').innerHTML = pProf.avatar ? '<img src="' + pProf.avatar + '">' : (targetKey === 'GLOBAL' ? '🌐' : title.charAt(0).toUpperCase());
+            document.getElementById('waBackBtn').style.display = "block";
+            document.getElementById('waFooterInputArea').style.display = "flex";
+
+            renderWaMessages();
+        }
+
+        function renderWaMessages() {
+            var area = document.getElementById('waContentArea');
+            area.innerHTML = '';
+
+            var filtered = portalChats.filter(function(c) {
+                if (activeChatTarget === 'GLOBAL') {
+                    return !c.targetNum;
+                } else {
+                    return (c.sender === currentUsername && c.targetNum === activeChatTarget) || 
+                           (c.sender === activeChatTarget && c.targetNum === userProfiles[currentUsername]?.userNumber);
+                }
+            });
+
+            if (filtered.length === 0) {
+                area.innerHTML = '<p style="color:var(--wa-subtext); text-align:center; font-size:11px; margin-top:20px;">Belum ada pesan dalam ruang ini.</p>';
+                return;
+            }
+
+            filtered.forEach(function(c) {
+                var isMe = c.sender === currentUsername;
+                var bubbleClass = isMe ? 'outgoing' : 'incoming';
+                
+                area.innerHTML += 
+                    '<div class="wa-bubble ' + bubbleClass + '" style="align-self:' + (isMe ? 'flex-end' : 'flex-start') + ';">' +
+                        (!isMe && activeChatTarget === 'GLOBAL' ? '<div style="font-weight:bold; color:var(--wa-green); margin-bottom:2px;">' + c.sender + '</div>' : '') +
+                        '<div>' + escapeHtml(c.message) + '</div>' +
+                        '<div class="wa-bubble-footer"><span>' + c.time + '</span>' + (isMe ? ' ✓✓' : '') + '</div>' +
+                    '</div>';
+            });
+
+            area.scrollTop = area.scrollHeight;
+        }
+
+        function kirimPesanChat() {
+            var input = document.getElementById('portalChatMessage');
+            var text = input.value.trim();
+            if (!text) return;
+
+            var targetNum = null;
+            if (activeChatTarget && activeChatTarget !== 'GLOBAL') {
+                targetNum = activeChatTarget;
+            }
+
+            portalChats.push({
+                sender: currentUsername,
+                senderNum: userProfiles[currentUsername] ? userProfiles[currentUsername].userNumber : "",
+                targetNum: targetNum,
+                message: text,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+
+            localStorage.setItem('portal_chats', JSON.stringify(portalChats));
+            input.value = '';
+            renderWaMessages();
+        }
+
+        function renderScoreBoard(gameType) {
+            var container = document.getElementById('scoreContainer');
+            if (!container) return;
+
+            if (gameType === 'dino') {
+                dbScoreDino.sort(function(a, b) { return b.score - a.score; });
+                var html = '<h3 style="font-size:12px; color:var(--neon-color); margin-bottom:8px;">🦖 Score Dino Run</h3>' +
+                           '<table class="score-table"><tr><th>No</th><th>Nama</th><th>High Score</th><th>Tanggal</th></tr>';
+                if (dbScoreDino.length === 0) {
+                    html += '<tr><td colspan="4" style="text-align:center; color:#8b949e;">Belum ada skor tercatat.</td></tr>';
+                } else {
+                    dbScoreDino.forEach(function(item, idx) {
+                        html += '<tr><td>' + (idx + 1) + '</td><td><b>' + item.name + '</b></td><td style="color:var(--neon-color); font-weight:bold;">' + item.score + '</td><td style="font-size:10px; color:#8b949e;">' + item.date + '</td></tr>';
+                    });
+                }
+                html += '</table>';
+                container.innerHTML = html;
+            } else if (gameType === 'math') {
+                dbScoreMath.sort(function(a, b) { return b.score - a.score; });
+                var html = '<h3 style="font-size:12px; color:var(--neon-color); margin-bottom:8px;">📊 Score Matematika Cepat</h3>' +
+                           '<table class="score-table"><tr><th>No</th><th>Nama</th><th>Skor</th><th>Tanggal</th></tr>';
+                if (dbScoreMath.length === 0) {
+                    html += '<tr><td colspan="4" style="text-align:center; color:#8b949e;">Belum ada skor tercatat.</td></tr>';
+                } else {
+                    dbScoreMath.forEach(function(item, idx) {
+                        html += '<tr><td>' + (idx + 1) + '</td><td><b>' + item.name + '</b></td><td style="color:var(--neon-color); font-weight:bold;">' + item.score + '</td><td style="font-size:10px; color:#8b949e;">' + item.date + '</td></tr>';
+                    });
+                }
+                html += '</table>';
+                container.innerHTML = html;
+            } else {
+                dbScoreTtt.sort(function(a, b) { return b.wins - a.wins; });
+                var html = '<h3 style="font-size:12px; color:var(--neon-color); margin-bottom:8px;">❌⭕ Score Tic Tac Toe</h3>' +
+                           '<table class="score-table"><tr><th>No</th><th>Nama</th><th>Menang</th><th>Kalah</th><th>Seri</th></tr>';
+                if (dbScoreTtt.length === 0) {
+                    html += '<tr><td colspan="5" style="text-align:center; color:#8b949e;">Belum ada skor tercatat.</td></tr>';
+                } else {
+                    dbScoreTtt.forEach(function(item, idx) {
+                        html += '<tr><td>' + (idx + 1) + '</td><td><b>' + item.name + '</b></td><td style="color:var(--neon-color); font-weight:bold;">' + item.wins + '</td><td style="color:#da3633;">' + item.losses + '</td><td>' + item.draws + '</td></tr>';
+                    });
+                }
+                html += '</table>';
+                container.innerHTML = html;
+            }
+        }
+
+        function saveDinoScore(finalScore) {
+            var todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            var existing = dbScoreDino.find(function(item) { return item.name === currentUsername; });
+            if (existing) {
+                if (finalScore > existing.score) {
+                    existing.score = finalScore;
+                    existing.date = todayStr;
+                }
+            } else {
+                dbScoreDino.push({ name: currentUsername, score: finalScore, date: todayStr });
+            }
+            localStorage.setItem('db_score_dino', JSON.stringify(dbScoreDino));
+        }
+
+        function saveMathScore(finalScore) {
+            var todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            var existing = dbScoreMath.find(function(item) { return item.name === currentUsername; });
+            if (existing) {
+                if (finalScore > existing.score) {
+                    existing.score = finalScore;
+                    existing.date = todayStr;
+                }
+            } else {
+                dbScoreMath.push({ name: currentUsername, score: finalScore, date: todayStr });
+            }
+            localStorage.setItem('db_score_math', JSON.stringify(dbScoreMath));
+        }
+
+        function saveTttScore(result) {
+            var todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            var existing = dbScoreTtt.find(function(item) { return item.name === currentUsername; });
+            if (!existing) {
+                existing = { name: currentUsername, wins: 0, losses: 0, draws: 0, date: todayStr };
+                dbScoreTtt.push(existing);
+            }
+            if (result === 'win') existing.wins++;
+            else if (result === 'loss') existing.losses++;
+            else if (result === 'draw') existing.draws++;
+            existing.date = todayStr;
+            localStorage.setItem('db_score_ttt', JSON.stringify(dbScoreTtt));
+        }
+
+        /* DINO RUN GAME LOGIC */
+        var dinoAnimFrame = null;
+        var dinoGameRunning = false;
+        var dinoScore = 0;
+        var dinoObj = { x: 30, y: 14, w: 20, h: 24, vy: 0, gravity: 0.6, jumpForce: -9, grounded: true };
+        var dinoObstacles = [];
+        var dinoObsTimer = 0;
+        var dinoSpeed = 4;
+
+        function startDinoGame() {
+            stopDinoGame();
+            dinoScore = 0;
+            dinoSpeed = 4;
+            dinoObstacles = [];
+            dinoObj.y = 14;
+            dinoObj.vy = 0;
+            dinoObj.grounded = true;
+            dinoGameRunning = false;
+
+            var container = document.getElementById('gameContainer');
+            if (!container) return;
+
+            container.innerHTML = 
+                '<div style="width:100%; max-width:340px; margin:0 auto; text-align:center;">' +
+                    '<div style="display:flex; justify-content:space-between; font-size:11px; font-weight:bold; color:var(--neon-color); margin-bottom:6px;">' +
+                        '<span>SCORE: <b id="dinoScoreVal">00000</b></span>' +
+                    '</div>' +
+                    '<div id="dinoCanvasBox" style="position:relative; width:100%; height:150px; background:var(--item-bg); border:1px solid var(--card-border); border-radius:12px; overflow:hidden; cursor:pointer;" onclick="triggerDinoJump()">' +
+                        '<div id="dinoSprite" style="position:absolute; left:30px; bottom:14px; font-size:24px; line-height:1; z-index:2;">🦖</div>' +
+                        '<div id="dinoGround" style="position:absolute; bottom:0; width:100%; height:14px; border-top:2px solid var(--neon-color);"></div>' +
+                        '<div id="dinoStartOverlay" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fff; font-size:12px; font-weight:bold; z-index:10;">' +
+                            '<span>KETUK / SPASI UNTUK LOMPAT</span>' +
+                            '<button class="comment-btn" style="margin-top:8px;" onclick="event.stopPropagation(); resetDinoPlay()">MULAI GAME</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<p style="font-size:10px; color:#8b949e; margin-top:6px;">Semakin tinggi score, kecepatan & rintangan bertambah sulit!</p>' +
+                '</div>';
+
+            document.addEventListener('keydown', handleDinoKey);
+        }
+
+        function handleDinoKey(e) {
+            if (e.code === 'Space' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                triggerDinoJump();
+            }
+        }
+
+        function resetDinoPlay() {
+            var overlay = document.getElementById('dinoStartOverlay');
+            if (overlay) overlay.style.display = 'none';
+            dinoScore = 0;
+            dinoSpeed = 4;
+            dinoObstacles = [];
+            dinoObj.y = 14;
+            dinoObj.vy = 0;
+            dinoObj.grounded = true;
+            dinoGameRunning = true;
+            cancelAnimationFrame(dinoAnimFrame);
+            dinoLoop();
+        }
+
+        function triggerDinoJump() {
+            if (!dinoGameRunning) {
+                resetDinoPlay();
+                return;
+            }
+            if (dinoObj.grounded) {
+                dinoObj.vy = dinoObj.jumpForce;
+                dinoObj.grounded = false;
+            }
+        }
+
+        function dinoLoop() {
+            if (!dinoGameRunning) return;
+
+            // Physics jump
+            dinoObj.vy += dinoObj.gravity;
+            dinoObj.y -= dinoObj.vy;
+            if (dinoObj.y <= 14) {
+                dinoObj.y = 14;
+                dinoObj.grounded = true;
+                dinoObj.vy = 0;
+            }
+
+            // Score & Speed Scaling
+            dinoScore += 1;
+            dinoSpeed = 4 + Math.floor(dinoScore / 150) * 0.8;
+            var scoreValElem = document.getElementById('dinoScoreVal');
+            if (scoreValElem) scoreValElem.innerText = String(dinoScore).padStart(5, '0');
+
+            // Obstacles spawn
+            dinoObsTimer++;
+            var spawnInterval = Math.max(35, 75 - Math.floor(dinoScore / 100));
+            if (dinoObsTimer > spawnInterval) {
+                dinoObsTimer = 0;
+                var isDouble = (dinoScore > 300 && Math.random() > 0.5);
+                var obsType = Math.random() > 0.6 ? 'cactus-tall' : 'cactus';
+                dinoObstacles.push({ x: 340, w: obsType === 'cactus-tall' ? 18 : 14, h: obsType === 'cactus-tall' ? 32 : 22, type: obsType });
+                if (isDouble) {
+                    dinoObstacles.push({ x: 375, w: 14, h: 22, type: 'cactus' });
+                }
+            }
+
+            var box = document.getElementById('dinoCanvasBox');
+            if (!box) { stopDinoGame(); return; }
+
+            // Collision & Movement
+            var obsHtml = '';
+            for (var i = dinoObstacles.length - 1; i >= 0; i--) {
+                var obs = dinoObstacles[i];
+                obs.x -= dinoSpeed;
+
+                var dinoLeft = 30;
+                var dinoRight = 30 + 20;
+                var dinoBottom = dinoObj.y;
+                var dinoTop = dinoObj.y + 24;
+
+                var obsLeft = obs.x;
+                var obsRight = obs.x + obs.w;
+                var obsBottom = 14;
+                var obsTop = 14 + obs.h;
+
+                if (dinoRight > obsLeft && dinoLeft < obsRight && dinoBottom < obsTop && dinoTop > obsBottom) {
+                    // Game Over
+                    dinoGameRunning = false;
+                    saveDinoScore(dinoScore);
+                    document.removeEventListener('keydown', handleDinoKey);
+                    box.innerHTML += '<div style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(218,54,51,0.85); display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fff; font-weight:bold; font-size:14px; z-index:20;">GAME OVER<br><span style="font-size:11px; margin-top:4px;">Score: ' + dinoScore + '</span><button class="comment-btn" style="margin-top:8px; background:#fff; color:#000;" onclick="event.stopPropagation(); startDinoGame()">MAIN LAGI</button></div>';
+                    return;
+                }
+
+                if (obs.x < -40) {
+                    dinoObstacles.splice(i, 1);
+                } else {
+                    var icon = obs.type === 'cactus-tall' ? '🌵' : '🌵';
+                    obsHtml += '<div style="position:absolute; left:' + obs.x + 'px; bottom:14px; font-size:' + (obs.type === 'cactus-tall' ? '28px' : '22px') + '; line-height:1; z-index:1;">' + icon + '</div>';
+                }
+            }
+
+            var groundHtml = '<div id="dinoGround" style="position:absolute; bottom:0; width:100%; height:14px; border-top:2px solid var(--neon-color);"></div>';
+            var dinoElemHtml = '<div id="dinoSprite" style="position:absolute; left:30px; bottom:' + dinoObj.y + 'px; font-size:24px; line-height:1; z-index:2;">🦖</div>';
+            
+            box.innerHTML = dinoElemHtml + groundHtml + obsHtml;
+
+            dinoAnimFrame = requestAnimationFrame(dinoLoop);
+        }
+
+        function stopDinoGame() {
+            dinoGameRunning = false;
+            cancelAnimationFrame(dinoAnimFrame);
+            document.removeEventListener('keydown', handleDinoKey);
+        }
+
+        var mathScore = 0;
+        var mathLevel = 1;
+        var mathCurrentAns = 0;
+        var mathTimer = null;
+        var mathTimeLeft = 30;
+
+        function startMathGame() {
+            stopDinoGame();
+            stopMathTimer();
+            mathScore = 0;
+            mathLevel = 1;
+            renderMathScreen();
+            nextMathQuestion();
+        }
+
+        function renderMathScreen() {
+            var container = document.getElementById('gameContainer');
+            if(!container) return;
+            container.innerHTML = 
+                '<div class="math-container">' +
+                    '<div style="display:flex; justify-content:space-between; font-size:11px; color:#8b949e; margin-bottom:6px;">' +
+                        '<span>Level: <b id="mathLevelTxt" style="color:var(--neon-color);">' + mathLevel + '</b></span>' +
+                        '<span>Skor: <b id="mathScoreTxt" style="color:var(--neon-color);">' + mathScore + '</b></span>' +
+                    '</div>' +
+                    '<div class="math-timer-bar"><div class="math-timer-progress" id="mathTimerBar" style="width: 100%;"></div></div>' +
+                    '<div class="math-question-box">' +
+                        '<div class="math-question" id="mathQuestionTxt">Memuat soal...</div>' +
+                        '<input type="number" step="any" class="math-input" id="mathUserAnswer" placeholder="Jawaban angka..." onkeydown="if(event.key===\'Enter\') checkMathAnswer()">' +
+                        '<button class="btn-add" type="button" onclick="checkMathAnswer()">JAWAB ➔</button>' +
+                    '</div>' +
+                '</div>';
+        }
+
+        function nextMathQuestion() {
+            stopMathTimer();
+            mathTimeLeft = 30;
+            var bar = document.getElementById('mathTimerBar');
+            if(bar) { bar.style.width = "100%"; bar.style.background = "var(--neon-color)"; }
+
+            var qObj = generateMathProblem(mathLevel);
+            mathCurrentAns = qObj.ans;
+            
+            var qTxt = document.getElementById('mathQuestionTxt');
+            if (qTxt) {
+                qTxt.innerText = qObj.q;
+                var ansInput = document.getElementById('mathUserAnswer');
+                if(ansInput) { ansInput.value = ""; ansInput.focus(); }
+            }
+
+            mathTimer = setInterval(function() {
+                mathTimeLeft--;
+                var pct = (mathTimeLeft / 30) * 100;
+                var timerBar = document.getElementById('mathTimerBar');
+                if (timerBar) {
+                    timerBar.style.width = pct + "%";
+                    if (mathTimeLeft <= 10) timerBar.style.background = "#da3633";
+                }
+                if (mathTimeLeft <= 0) {
+                    stopMathTimer();
+                    showToast("⏰ Waktu habis! Lanjut soal berikutnya.");
+                    mathLevel++; if (mathLevel > 10) mathLevel = 10;
+                    saveMathScore(mathScore);
+                    nextMathQuestion();
+                }
+            }, 1000);
+        }
+
+        function stopMathTimer() {
+            if (mathTimer) { clearInterval(mathTimer); mathTimer = null; }
+        }
+
+        function generateMathProblem(lvl) {
+            var q = "", ans = 0;
+            if (lvl <= 3) {
+                let a = Math.floor(Math.random() * 20) + 1;
+                let b = Math.floor(Math.random() * 20) + 1;
+                if (Math.random() > 0.5) { q = a + " + " + b + " = ?"; ans = a + b; }
+                else { if (a < b) { let temp = a; a = b; b = temp; } q = a + " - " + b + " = ?"; ans = a - b; }
+            } else if (lvl <= 6) {
+                let a = Math.floor(Math.random() * 10) + 2;
+                let b = Math.floor(Math.random() * 10) + 2;
+                if (Math.random() > 0.5) { q = a + " × " + b + " = ?"; ans = a * b; }
+                else { let product = a * b; q = product + " ÷ " + a + " = ?"; ans = b; }
+            } else {
+                let x = Math.floor(Math.random() * 10) + 1;
+                let c = Math.floor(Math.random() * 15) + 1;
+                let a = Math.floor(Math.random() * 4) + 2;
+                let res = (a * x) + c;
+                q = a + "x + " + c + " = " + res + " (Cari x)";
+                ans = x;
+            }
+            return { q: q, ans: ans };
+        }
+
+        function checkMathAnswer() {
+            stopMathTimer();
+            var ansInput = document.getElementById('mathUserAnswer');
+            if(!ansInput) return;
+            var valStr = ansInput.value.trim();
+            if (valStr === "") { showToast("⚠️ Masukkan jawaban!"); nextMathQuestion(); return; }
+
+            var userAns = parseFloat(valStr);
+            if (Math.abs(userAns - mathCurrentAns) < 0.001) {
+                mathScore += 10; mathLevel++;
+                if (mathLevel > 10) mathLevel = 10;
+                showToast("🎉 Benar! Poin +10.");
+            } else {
+                showToast("❌ Salah! Jawaban: " + mathCurrentAns);
+            }
+            saveMathScore(mathScore);
+            renderMathScreen();
+            nextMathQuestion();
+        }
+
+        function fetchCilacapWeather() {
+            var url = "https://api.open-meteo.com/v1/forecast?latitude=-7.7265&longitude=109.0105&current_weather=true&hourly=relativehumidity_2m";
+            document.getElementById('weatherTemp').innerText = "Memuat...";
+            document.getElementById('weatherDesc').innerText = "Mengambil data BMKG...";
+
+            $.ajax({
+                url: url,
+                method: "GET",
+                success: function(data) {
+                    if (data && data.current_weather) {
+                        var temp = data.current_weather.temperature;
+                        var windspeed = data.current_weather.windspeed;
+                        var weatherCode = data.current_weather.weathercode;
+                        document.getElementById('weatherTemp').innerText = temp + "°C";
+                        document.getElementById('weatherDesc').innerText = getWeatherDescription(weatherCode);
+                        document.getElementById('weatherWind').innerText = windspeed + " km/j";
+                        if (data.hourly && data.hourly.relativehumidity_2m) {
+                            document.getElementById('weatherHum').innerText = data.hourly.relativehumidity_2m[0] + "%";
+                        }
+                    }
+                },
+                error: function() {
+                    document.getElementById('weatherTemp').innerText = "28°C";
+                    document.getElementById('weatherDesc').innerText = "Cerah Berawan";
+                }
+            });
+        }
+
+        function getWeatherDescription(code) {
+            const codes = { 0: "Cerah", 1: "Sebagian Cerah", 2: "Berawan", 3: "Mendung", 45: "Kabut", 61: "Hujan Ringan", 95: "Badai Petir" };
+            return codes[code] || "Cerah Berawan";
+        }
+
+        var calendarYear = new Date().getFullYear();
+        var calendarMonth = new Date().getMonth();
+
+        function initCalendar(year, month) {
+            calendarYear = year; calendarMonth = month;
+            var monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            var firstDayIndex = new Date(year, month, 1).getDay();
+            var totalDays = new Date(year, month + 1, 0).getDate();
+
+            var wrapper = document.getElementById('calendarWrapper');
+            if(!wrapper) return;
+            var html = '<div class="calendar-container"><div class="calendar-header"><button type="button" onclick="changeMonth(-1)">❮</button><h3>' + monthNames[month] + ' ' + year + '</h3><button type="button" onclick="changeMonth(1)">❯</button></div><div class="calendar-grid"><div class="calendar-day-name">Min</div><div class="calendar-day-name">Sen</div><div class="calendar-day-name">Sel</div><div class="calendar-day-name">Rab</div><div class="calendar-day-name">Kam</div><div class="calendar-day-name">Jum</div><div class="calendar-day-name">Sab</div>';
+
+            for (var i = 0; i < firstDayIndex; i++) { html += '<div class="calendar-cell empty"></div>'; }
+            var today = new Date();
+            for (var d = 1; d <= totalDays; d++) {
+                var isToday = (d === today.getDate() && month === today.getMonth() && year === today.getFullYear());
+                html += '<div class="calendar-cell ' + (isToday ? 'today' : '') + '">' + d + '</div>';
+            }
+            html += '</div></div>';
+            wrapper.innerHTML = html;
+        }
+
+        function changeMonth(dir) {
+            calendarMonth += dir;
+            if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+            else if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+            initCalendar(calendarYear, calendarMonth);
+        }
+
+        function sendChatMessage() {
+            var inputElem = document.getElementById('chatInput');
+            if(!inputElem) return;
+            var text = inputElem.value.trim();
+            if (!text) return;
+
+            var chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML += '<div class="chat-msg user">' + escapeHtml(text) + '</div>';
+            inputElem.value = "";
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            setTimeout(function() {
+                var reply = "Menarik juga! Ceritakan lebih banyak atau tanyakan hal lain seputar portal ini.";
+                if (text.toLowerCase().includes("cuaca")) reply = "Cek menu 'Cuaca' utama untuk data Cilacap terkini!";
+                if (text.toLowerCase().includes("halo")) reply = "Halo juga! Senang bisa mengobrol.";
+                chatMessages.innerHTML += '<div class="chat-msg bot">' + reply + '</div>';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 400);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        var calcExpression = "";
+        function calcAppend(val) {
+            if (calcExpression === "0" && val !== ".") calcExpression = "";
+            calcExpression += val;
+            var screen = document.getElementById('calcScreen');
+            if(screen) screen.innerText = calcExpression;
+        }
+        function calcClear() {
+            calcExpression = "";
+            var screen = document.getElementById('calcScreen');
+            if(screen) screen.innerText = "0";
+        }
+        function calcCalculate() {
+            try {
+                if (!calcExpression) return;
+                var res = Function('"use strict";return (' + calcExpression + ')')();
+                var screen = document.getElementById('calcScreen');
+                if (isFinite(res)) { screen.innerText = res; calcExpression = res.toString(); }
+                else { screen.innerText = "Error"; calcExpression = ""; }
+            } catch(e) { document.getElementById('calcScreen').innerText = "Error"; calcExpression = ""; }
+        }
+
+        var tttBoard = ["", "", "", "", "", "", "", "", ""];
+        var tttActive = true;
+
+        function initTTT() {
+            stopDinoGame();
+            stopMathTimer();
+            tttBoard = ["", "", "", "", "", "", "", "", ""];
+            tttActive = true;
+            var container = document.getElementById('gameContainer');
+            if(!container) return;
+            container.innerHTML = '<h3 style="font-size:12px; color:var(--neon-color); margin-bottom:6px;">TIC TAC TOE</h3><p id="tttStatus" style="font-size:11px; color:#8b949e;">Giliran Kamu (X)</p><div class="ttt-grid" id="tttGrid"></div><button class="btn-add" type="button" style="margin-top:12px;" onclick="initTTT()">🔄 RESET</button>';
+            renderTTTBoard();
+        }
+
+        function renderTTTBoard() {
+            var grid = document.getElementById('tttGrid');
+            if(!grid) return;
+            grid.innerHTML = "";
+            tttBoard.forEach(function(val, idx) {
+                grid.innerHTML += '<div class="ttt-cell ' + (val ? 'taken' : '') + '" onclick="playerTTTMove(' + idx + ')">' + val + '</div>';
+            });
+        }
+
+        function playerTTTMove(idx) {
+            if (tttBoard[idx] !== "" || !tttActive) return;
+            tttBoard[idx] = "X";
+            renderTTTBoard();
+
+            if (checkTTTWin(tttBoard, "X")) { document.getElementById('tttStatus').innerText = "🎉 Kamu Menang!"; tttActive = false; saveTttScore('win'); return; }
+            if (!tttBoard.includes("")) { document.getElementById('tttStatus').innerText = "🤝 Seri!"; tttActive = false; saveTttScore('draw'); return; }
+
+            setTimeout(function() {
+                if (!tttActive) return;
+                var empty = []; tttBoard.forEach((v, i) => { if (v === "") empty.push(i); });
+                var move = empty[Math.floor(Math.random() * empty.length)];
+                tttBoard[move] = "O";
+                renderTTTBoard();
+                if (checkTTTWin(tttBoard, "O")) { document.getElementById('tttStatus').innerText = "💀 Komputer Menang!"; tttActive = false; saveTttScore('loss'); }
+                else if (!tttBoard.includes("")) { document.getElementById('tttStatus').innerText = "🤝 Seri!"; tttActive = false; saveTttScore('draw'); }
+            }, 400);
+        }
+
+        function checkTTTWin(board, p) {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            return wins.some(w => w.every(i => board[i] === p));
+        }
+
+        function addComment(category, index) {
+            var inputId = 'commentInput_' + category + '_' + index;
+            var inputElem = document.getElementById(inputId);
+            if(!inputElem) return;
+            var text = inputElem.value.trim();
+            if (!text) return;
+
+            var targetDb = getDatabaseRef(category);
+            if (!targetDb[index].comments) targetDb[index].comments = [];
+            targetDb[index].comments.push({ user: currentUsername, text: text });
+            saveDatabaseRef(category, targetDb);
+            openMenu(category);
+        }
+
+        function deleteComment(category, itemIndex, commentIndex) {
+            var targetDb = getDatabaseRef(category);
+            targetDb[itemIndex].comments.splice(commentIndex, 1);
+            saveDatabaseRef(category, targetDb);
+            openMenu(category);
+        }
+
+        function openMediaZoom(src) {
+            var zoomModal = document.getElementById('zoomModal');
+            document.getElementById('zoomContainer').innerHTML = '<img src="' + src + '">';
+            zoomModal.style.display = 'flex';
+        }
+
+        function closeZoom() {
+            document.getElementById('zoomModal').style.display = 'none';
+            document.getElementById('zoomContainer').innerHTML = "";
+        }
+
+        function deleteGalleryItem(category, index) {
+            if (confirm("⚠️ Yakin ingin menghapus item ini?")) {
+                var targetDb = getDatabaseRef(category);
+                targetDb.splice(index, 1);
+                saveDatabaseRef(category, targetDb);
+                openMenu(category);
+                showToast("🗑️ Item berhasil dihapus.");
+            }
+        }
+
+        function deleteAbsen(index) {
+            if (confirm("⚠️ Yakin ingin menghapus absen ini?")) {
+                dbAbsen.splice(index, 1);
+                localStorage.setItem('db_absen', JSON.stringify(dbAbsen));
+                openMenu('absen');
+                showToast("🗑️ Absen dihapus.");
+            }
+        }
+
+        function getDatabaseRef(cat) {
+            if (cat === 'foto') return dbFoto;
+            if (cat === 'kece') return dbKece;
+            return dbAlbum;
+        }
+
+        function saveDatabaseRef(cat, data) {
+            if (cat === 'foto') { dbFoto = data; localStorage.setItem('db_foto', JSON.stringify(dbFoto)); }
+            else if (cat === 'kece') { dbKece = data; localStorage.setItem('db_kece', JSON.stringify(dbKece)); }
+            else if (cat === 'album') { dbAlbum = data; localStorage.setItem('db_album', JSON.stringify(dbAlbum)); }
+        }
+
+        function processAndSaveImage(file, callback) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var img = new Image();
+                img.onload = function() {
+                    var canvas = document.createElement('canvas');
+                    var width = img.width, height = img.height;
+                    var MAX_W = 800, MAX_H = 800;
+                    if (width > height) { if (width > MAX_W) { height *= MAX_W / width; width = MAX_W; } }
+                    else { if (height > MAX_H) { width *= MAX_H / height; height = MAX_H; } }
+                    canvas.width = width; canvas.height = height;
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL('image/jpeg', 0.7));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function formatDateString(dateVal) {
+            if (!dateVal) return "-";
+            var parts = dateVal.split('-');
+            if (parts.length !== 3) return dateVal;
+            var monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            return parts[2] + " " + monthNames[parseInt(parts[1], 10) - 1] + " " + parts[0];
+        }
+
+        function saveGalleryItem(category) {
+            var titleId = (category === 'foto') ? 'inputFotoTitle' : ((category === 'kece') ? 'inputKeceTitle' : 'inputAlbumTitle');
+            var dateId = (category === 'foto') ? 'inputFotoDate' : ((category === 'kece') ? 'inputKeceDate' : 'inputAlbumDate');
+            var fileId = (category === 'foto') ? 'inputFotoFile' : ((category === 'kece') ? 'inputKeceFile' : 'inputAlbumFile');
+            
+            var title = document.getElementById(titleId).value.trim();
+            var rawDate = document.getElementById(dateId).value;
+            var fileInput = document.getElementById(fileId);
+            
+            if(!title || fileInput.files.length === 0) { showToast("⚠️ Judul dan file foto wajib diisi!"); return; }
+
+            processAndSaveImage(fileInput.files[0], function(result) {
+                var targetDb = getDatabaseRef(category);
+                targetDb.push({ title: title, date: formatDateString(rawDate), type: 'image', media: result, uploader: currentUsername, likes: [], comments: [] });
+                saveDatabaseRef(category, targetDb);
+                showToast("✅ Berhasil Diupload & Dioptimasi!");
+                openMenu(category);
+            });
+        }
+
+        function saveAbsen() {
+            var name = document.getElementById('inputAbsenName').value.trim();
+            var msg = document.getElementById('inputAbsenMsg').value.trim();
+            if(!name || !msg) { showToast("⚠️ Nama dan pesan wajib diisi!"); return; }
+
+            dbAbsen.push({ name: name, msg: msg });
+            localStorage.setItem('db_absen', JSON.stringify(dbAbsen));
+            showToast("✅ Absen Berhasil Ditambahkan!");
+            openMenu('absen');
+        }
+
+        function closeModal() {
+            stopMathTimer();
+            stopDinoGame();
+            var overlay = document.getElementById('modalOverlay');
+            overlay.classList.remove('active');
+            setTimeout(function() { overlay.style.display = 'none'; }, 300);
+        }
+    </script>
+</body>
+</html>
